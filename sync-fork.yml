@@ -1,0 +1,35 @@
+name: Sync Fork
+
+on:
+  schedule:
+    # 每天北京时间凌晨 3 点自动运行 (UTC 时间 19:00)
+    - cron: '0 19 * * *'
+  workflow_dispatch: # 允许手动触发
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Sync with Upstream
+        run: |
+          # 添加上游仓库地址 (请替换为原作者的 Git URL)
+          git remote add upstream https://github.com/cmliu/edgetunnel.git
+          git fetch upstream
+          
+          # 合并上游更改
+          git checkout main # 确保切换到你同步的分支
+          git merge upstream/main
+          
+          # 推送至你的仓库
+          git push origin main
